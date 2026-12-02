@@ -37,7 +37,9 @@ await runBars({
     const bar = batch.seq - state.warmupBars;
     const orders = [];
 
-    if (bar === EXIT_BAR) {
+    // From the exit bar on, keep offering the full remaining quantity each
+    // bar until flat, so a slippage-rejected exit sell is retried, not lost.
+    if (bar >= EXIT_BAR) {
       for (const [symbol, position] of state.positions) {
         if (position.qty > 0n) {
           orders.push({
